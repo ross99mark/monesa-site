@@ -1,0 +1,978 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style></head><body>
+<title>Monesa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Red+Hat+Display:wght@500;700&display=swap">
+<style>
+/* Layout: the Figma "Monesa – Mobile" frame (390px) centred on wide screens; ribbon-M brand; real app screens; glass + blur like the app. Single dark look. */
+@property --g1 { syntax: "<color>"; inherits: true; initial-value: #2f6bff; }
+@property --g2 { syntax: "<color>"; inherits: true; initial-value: #7a4dff; }
+:root {
+  --ink: #080719;
+  --ice: #ddf3ff;
+  --sky: #73b3fb;
+  --orchid: #c59bff;
+  --white: #ffffff;
+  --muted: #a7b2d6;
+  --line: rgba(255, 255, 255, .1);
+  --black: #0a0a0a;
+  --glass: rgba(255, 255, 255, .08);
+  --glass-2: rgba(255, 255, 255, .12);
+  --edge: rgba(255, 255, 255, .16);
+  --ribbon: linear-gradient(135deg, var(--ice) 0%, var(--sky) 45%, var(--orchid) 100%);
+  --ribbon-back: linear-gradient(160deg, #7f8cf0 0%, #5a4fc4 55%, #3b2f8f 100%);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Red Hat Display", "Inter", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --gutter-l: max(24px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(24px, env(safe-area-inset-right, 0px));
+  --head: 76px;
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); }
+body { margin: 0; background: var(--ink); color: var(--white); font-family: var(--font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body.lock { overflow: hidden; }
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+p, h1, h2, h3, h4 { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.page { max-width: 390px; margin: 0 auto; position: relative; overflow: clip;
+  background:
+    radial-gradient(420px 420px at 0% 24%, rgba(115, 179, 251, .20), transparent 70%),
+    radial-gradient(380px 380px at 100% 36%, rgba(197, 155, 255, .20), transparent 70%),
+    radial-gradient(360px 360px at 10% 52%, rgba(20, 196, 107, .10), transparent 70%),
+    radial-gradient(420px 420px at 100% 64%, rgba(115, 179, 251, .18), transparent 70%),
+    radial-gradient(380px 380px at 0% 78%, rgba(197, 155, 255, .18), transparent 70%),
+    radial-gradient(420px 420px at 90% 92%, rgba(115, 179, 251, .14), transparent 70%),
+    var(--ink); }
+@media (min-width: 600px) { .page { box-shadow: 0 0 0 1px #171a33, 0 40px 140px rgba(115, 179, 251, .12); } }
+.ambient { position: fixed; top: 0; left: 50%; width: min(390px, 100%); height: 100vh; transform: translateX(-50%); pointer-events: none; z-index: 0; overflow: hidden; }
+.ambient i { position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; opacity: .5; will-change: transform; }
+.ambient i:nth-child(1) { background: radial-gradient(closest-side, rgba(115, 179, 251, .45), transparent); } .ambient i:nth-child(2) { background: radial-gradient(closest-side, rgba(197, 155, 255, .42), transparent); } .ambient i:nth-child(3) { background: radial-gradient(closest-side, rgba(47, 107, 255, .35), transparent); }
+.page > section, .page > footer { position: relative; z-index: 1; }
+.wrap { padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.grad-text { background: var(--ribbon); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.glass { background: var(--glass); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); box-shadow: inset 0 0 0 .5px var(--edge), inset 0 1px 0 rgba(255, 255, 255, .14), 0 24px 50px rgba(0, 0, 0, .28); }
+
+/* Buttons — from the app */
+.btn { position: relative; overflow: hidden; height: 52px; border-radius: 500px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; font-size: 16px; font-weight: 500; letter-spacing: -.32px; white-space: nowrap; transition: transform .25s var(--ease), background-color .3s; }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn .ico { width: 20px; height: 20px; }
+.btn-white { background: var(--white); color: var(--black); }
+.btn-white:hover { background: #eef2fb; }
+.btn-glass { background: var(--glass-2); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); color: var(--white); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.btn-glass:hover { background: rgba(255, 255, 255, .18); }
+.btn-xl { height: 56px; }
+.btn-sm { height: 40px; padding: 0 16px; font-size: 15px; }
+
+/* Header: floating glass pill */
+.header { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 30; margin: 10px 12px 0; height: 56px; border-radius: 500px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 18px;
+  background: rgba(22, 24, 52, .42); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .12), 0 12px 30px rgba(0, 0, 0, .3); }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -.2px; }
+.mlogo { width: 28px; height: 24px; overflow: visible; }
+.mlogo polygon { transform-box: fill-box; transform-origin: 50% 100%; }
+.mlogo polygon:nth-child(even) { transform-origin: 50% 0%; }
+.burger { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--glass-2); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); }
+.burger i { position: absolute; left: 12px; right: 12px; height: 1.6px; border-radius: 2px; background: var(--white); transition: transform .4s var(--ease), top .4s var(--ease); }
+.burger i:nth-child(1) { top: 16px; }
+.burger i:nth-child(2) { top: 22.4px; }
+.burger[aria-expanded="true"] i:nth-child(1) { top: 19.2px; transform: rotate(45deg); }
+.burger[aria-expanded="true"] i:nth-child(2) { top: 19.2px; transform: rotate(-45deg); }
+.menu { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 96px max(32px, env(safe-area-inset-left, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 7, 25, .45); backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%);
+  opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility 0s .4s; }
+.menu.open { opacity: 1; visibility: visible; transition: opacity .4s var(--ease); }
+.menu a { font-family: var(--display); font-size: 34px; line-height: 44px; font-weight: 700; letter-spacing: -.6px; opacity: 0; transform: translateY(14px); transition: opacity .45s var(--ease), transform .55s var(--ease), color .2s; }
+.menu.open a { opacity: 1; transform: none; }
+.menu.open a:nth-child(2) { transition-delay: .04s; } .menu.open a:nth-child(3) { transition-delay: .08s; } .menu.open a:nth-child(4) { transition-delay: .12s; } .menu.open a:nth-child(5) { transition-delay: .16s; }
+.menu a:hover { color: var(--sky); }
+.menu .btn { margin-top: 28px; max-width: 330px; font-family: var(--font); font-size: 16px; line-height: normal; font-weight: 500; letter-spacing: -.32px; }
+.menu .btn:hover { color: var(--black); }
+
+/* Phone */
+.phone { position: relative; width: 236px; height: 498px; border-radius: 42px; padding: 7px; background: linear-gradient(160deg, #4a5078, #12142a 38%, #0b0d1f 62%, #343a63); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 0 0 2px rgba(0, 0, 0, .6), 0 40px 90px rgba(0, 0, 0, .6); flex: none; }
+.screen { position: relative; height: 100%; border-radius: 35px; overflow: hidden; background: #000; }
+.screen img { width: 100%; height: auto; max-width: none; }
+.glare { position: absolute; inset: 0; border-radius: 42px; pointer-events: none; z-index: 8; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .16) 47%, rgba(255, 255, 255, .02) 55%, transparent 62%); background-size: 260% 100%; background-position: 100% 0; }
+.tap { position: absolute; z-index: 6; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(255, 255, 255, .78); box-shadow: 0 0 0 6px rgba(255, 255, 255, .22); opacity: 0; pointer-events: none; }
+.tap.go { animation: tap .75s var(--ease); }
+
+/* Hero film */
+.hero { display: flex; flex-direction: column; padding-bottom: 18px; margin-top: -66px; }
+.stage { position: relative; height: clamp(340px, calc(100vh - 290px), 680px); height: clamp(340px, calc(100svh - 290px), 680px); margin-left: calc(-1 * var(--gutter-l)); margin-right: calc(-1 * var(--gutter-r)); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); background: #05040d; }
+.glow { position: absolute; left: 50%; top: 52%; width: 560px; height: 560px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--g1) 55%, transparent), color-mix(in srgb, var(--g2) 25%, transparent) 55%, transparent); transition: --g1 1.2s, --g2 1.2s; }
+.streak { position: absolute; inset: -20% -60%; background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, .07) 48%, rgba(197, 155, 255, .12) 50%, transparent 58%); transform: translateX(-60%); pointer-events: none; }
+.streak.go { animation: streak 1.6s cubic-bezier(.6, 0, .2, 1); }
+.ribbons { position: absolute; inset: 0; display: flex; justify-content: center; gap: 22px; opacity: .16; }
+.ribbons i { flex: none; width: 46px; height: 140%; margin-top: -10%; background: var(--ribbon); transform: skewX(-18deg); border-radius: 6px; animation: ribbon-a 9s ease-in-out infinite alternate; }
+.ribbons i:nth-child(even) { background: var(--ribbon-back); transform: skewX(18deg); animation-name: ribbon-b; animation-delay: -4s; }
+.bokeh { position: absolute; border-radius: 50%; filter: blur(6px); background: radial-gradient(closest-side, #fff, transparent); animation: rise-dot 9s linear infinite; opacity: 0; }
+.bokeh.b1 { left: 14%; top: 60%; width: 14px; height: 14px; }
+.bokeh.b2 { left: 78%; top: 30%; width: 22px; height: 22px; animation-duration: 12s; animation-delay: -4s; }
+.bokeh.b3 { left: 30%; top: 15%; width: 10px; height: 10px; animation-duration: 8s; animation-delay: -2s; }
+.bokeh.b4 { left: 86%; top: 70%; width: 12px; height: 12px; animation-duration: 10s; animation-delay: -6s; }
+.film-bar { position: absolute; z-index: 5; left: var(--gutter-l); right: var(--gutter-r); top: 76px; display: flex; gap: 4px; pointer-events: none; }
+.film-bar span { flex: 1; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.film-bar i { display: block; height: 100%; background: var(--white); transform: scaleX(var(--f, 0)); transform-origin: left; }
+.scene { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 40%; }
+.fit { position: absolute; left: 50%; top: 50%; width: 236px; height: 498px; margin: -178px 0 0 -118px; transform-style: preserve-3d;
+  transform: translateY(calc(var(--hp, 0) * -40px)) rotateX(calc(var(--hp, 0) * 28deg)) scale(calc(var(--fit, 1) * (1 - var(--hp, 0) * .18))); opacity: calc(1 - var(--hp, 0) * .6); }
+.tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--px, 0deg)) rotateY(var(--py, 0deg)); transition: transform .8s ease-out; }
+.rig { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.rig > .phone { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.back { position: absolute; inset: 0; border-radius: 42px; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center;
+  background: radial-gradient(120% 80% at 30% 20%, #3b3f6a, #14162e 55%, #0b0c1c); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 40px 90px rgba(0, 0, 0, .6); }
+.back .mlogo { width: 72px; height: 60px; filter: drop-shadow(0 0 24px rgba(115, 179, 251, .6)); }
+.back::before { content: ""; position: absolute; left: 18px; top: 18px; width: 70px; height: 70px; border-radius: 22px; background: linear-gradient(160deg, #23264a, #0d0e20); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.floor { position: absolute; left: 50%; bottom: -46px; width: 260px; height: 46px; margin-left: -130px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); will-change: transform, opacity; }
+.side { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.side .phone { filter: brightness(.5) saturate(.9) blur(1.6px); }
+.layer { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease), transform .7s cubic-bezier(.32, .72, 0, 1); }
+.layer.on { opacity: 1; z-index: 2; }
+.layer.sheet { transform: translateY(100%); opacity: 1; z-index: 3; }
+.layer.sheet.on { transform: none; }
+.layer img { will-change: transform; }
+.chip { position: absolute; z-index: 9; display: flex; align-items: center; gap: 9px; padding: 9px 12px 9px 9px; border-radius: 18px; font-size: 12px; line-height: 15px; white-space: nowrap;
+  background: rgba(255, 255, 255, .1); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3), 0 20px 40px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateZ(60px) translateY(16px) scale(.85); transition: opacity .6s var(--ease), transform .9s var(--ease); }
+.chip.on { opacity: 1; transform: translateZ(110px); }
+.chip b { display: block; font-family: var(--mono); font-weight: 500; font-size: 13px; }
+.chip .ic { width: 30px; height: 30px; border-radius: 10px; flex: none; display: grid; place-items: center; background: var(--white); overflow: hidden; }
+.chip .ic img { width: 24px; height: auto; }
+.chip .ic svg { width: 16px; height: 16px; color: var(--black); }
+.chip .ic.ok { background: #20c46b; }
+.chip .ic.ok svg { color: #fff; }
+.c-total { right: -66px; top: 118px; }
+.c-acc { left: -84px; top: 150px; }
+.c-dep { right: -58px; top: 64px; }
+.c-odds { left: -74px; top: 300px; }
+
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: #05040d; transform-origin: 50% 0; will-change: transform, opacity; }
+.hero-body { display: flex; flex-direction: column; gap: 16px; padding-top: 2px; position: relative; z-index: 2; }
+.hero-text { display: flex; flex-direction: column; gap: 10px; text-align: center; align-items: center; }
+.hero h1 { font-family: var(--display); font-size: 30px; line-height: 34px; font-weight: 700; letter-spacing: -.6px; }
+.hero h1 .line { display: block; }
+.lead { max-width: 330px; font-size: 15px; line-height: 22px; font-weight: 300; color: var(--muted); text-wrap: balance; }
+.ctas { display: flex; flex-direction: column; gap: 12px; }
+
+/* Section headings */
+.label { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--sky); }
+.label::before { content: ""; width: 6px; height: 12px; background: var(--ribbon); transform: skewX(-16deg); border-radius: 1px; }
+.eyebrow { font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.h2 { font-family: var(--display); font-size: 29px; line-height: 34px; font-weight: 700; letter-spacing: -.5px; text-wrap: balance; }
+.heading { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.sub { font-size: 15px; line-height: 22px; font-weight: 300; color: var(--muted); }
+
+/* Pinned sections */
+.pin { position: relative; }
+.pin-inner { position: sticky; top: calc(var(--head) + env(safe-area-inset-top, 0px)); height: calc(100vh - var(--head)); height: calc(100svh - var(--head)); display: flex; flex-direction: column; justify-content: center; }
+
+/* Core features */
+.features { padding-top: 40px; }
+#pin-f { height: calc(5 * 100vh + 100vh - var(--head)); }
+#pin-f .pin-inner { padding-block: 6px 16px; }
+.slider { position: relative; display: flex; flex-direction: column; gap: 14px; height: 100%; max-height: 720px; }
+.viewport { position: relative; flex: 1; min-height: 0; margin-left: calc(-1 * var(--gutter-l)); margin-right: calc(-1 * var(--gutter-r)); overflow: hidden; touch-action: pan-y; }
+.track { display: flex; height: 100%; transition: transform 1.1s cubic-bezier(.65,0,.35,1); }
+.slide { flex: 0 0 100%; height: 100%; padding-left: var(--gutter-l); padding-right: var(--gutter-r); display: flex; flex-direction: column; gap: 14px; }
+.slide-text { display: flex; flex-direction: column; gap: 6px; min-height: 0; transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.slide-text h3 { font-family: var(--display); font-size: 21px; line-height: 26px; font-weight: 700; letter-spacing: -.3px; }
+.slide-text p { font-size: 15px; line-height: 22px; font-weight: 300; color: var(--muted); }
+.slide-art { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; transition: opacity .6s var(--ease); }
+.slide-art .phone { margin: 0; align-self: center; height: min(calc(100% - 10px), 520px); width: auto; max-width: 250px; aspect-ratio: 698 / 1401; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.slide-art .phone::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -3%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); z-index: -1; }
+.slide-art .phone .screen { position: absolute; left: 6.447%; top: 3.069%; width: 87.11%; height: 93.93%; border-radius: 15% / 6.92%; }
+.slide-art .phone .pframe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.slide:not(.is-active) .slide-text { opacity: .2; transform: translateY(10px); }
+.slide:not(.is-active) .slide-art { opacity: .3; }
+.slide { transition: visibility 0s; }
+html.snap { scroll-snap-type: y proximity; }
+.snapmark { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: var(--head); }
+.slide:not(.is-active) { visibility: hidden; transition: visibility 0s 1.15s; }
+.slide-art .lay { position: absolute; inset: 0; will-change: transform, opacity; }
+.slide-art .dp-base { position: absolute; left: 0; top: 0; width: 100%; }
+.slide-art .dp-ov { position: absolute; inset: 0; background: rgba(10, 10, 10, .72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; z-index: 3; }
+.slide-art .dp-sheet { position: absolute; left: 0; bottom: 0; width: 100%; z-index: 4; transform: translateY(105%); will-change: transform; }
+.slide-art .dp-wrap { overflow: hidden; }
+.slide-art .dp-toast { position: absolute; left: 5%; top: 7%; width: 90%; z-index: 5; opacity: 0; will-change: transform, opacity; border-radius: 16px; backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); background: rgba(30, 32, 48, .55); box-shadow: 0 10px 24px rgba(0, 0, 0, .4); }
+.slide-art .br-body { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+.slide-art .br-stack { position: absolute; left: 0; top: 0; width: 100%; z-index: 2; }
+.slide-art .br-stack { aspect-ratio: 480 / 466; overflow: hidden; background: #0a0a0a; -webkit-mask-image: linear-gradient(to bottom, #000 96%, transparent 100%); mask-image: linear-gradient(to bottom, #000 96%, transparent 100%); }
+.slide-art .br-stack img { position: absolute; left: 0; top: 0; width: 100%; height: auto; will-change: opacity, transform; }
+.slide-art .screen { container-type: inline-size; }
+.tabbar { position: absolute; left: 5cqw; right: 5cqw; bottom: 9.8cqw; height: 13.8cqw; display: flex; gap: 2.3cqw; z-index: 4; pointer-events: none; }
+.tabbar .tb-main, .tabbar .tb-menu { display: flex; align-items: stretch; border-radius: 99px; padding: .9cqw; background: rgba(38, 38, 44, .42); -webkit-backdrop-filter: blur(3cqw) saturate(170%); backdrop-filter: blur(3cqw) saturate(170%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), 0 2cqw 5cqw rgba(0, 0, 0, .35); }
+.tabbar .tb-main { flex: 1; }
+.tabbar .tb-menu { width: 13.8cqw; flex: none; }
+.tabbar .tb { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7cqw; border-radius: 99px; color: rgba(255, 255, 255, .62); font: 500 2.4cqw/1 var(--font); }
+.tabbar .tb.on { background: rgba(255, 255, 255, .12); color: #fff; }
+.tabbar .tb svg { width: 4.8cqw; height: 4.8cqw; }
+.slide-art .fixbot { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; z-index: 3; }
+.slide-art .fixbot img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.slide-art .fixtop { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; z-index: 2; }
+.slide-art .fixtop img { width: 100%; height: auto; }
+.slide-art .dp-amt { position: absolute; left: 0; right: 0; top: 24%; height: 9%; z-index: 6; display: flex; align-items: center; justify-content: center; font: 600 22px/1 var(--font); color: #fff; letter-spacing: -.5px; opacity: 0; pointer-events: none; }
+.slide-art .dp-amt i { font-style: normal; color: #6d6d73; margin-right: 1px; }
+.slide-art .dp-amt b { display: inline-block; width: 1.5px; height: 20px; background: #3d8bff; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+.slide-art .lay img { will-change: transform; transform-origin: 50% 82%; }
+.slide-art .tap { opacity: var(--tap, 0); transform: scale(var(--tapS, 1)); transition: none; animation: none; z-index: 9; background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 8px rgba(255, 255, 255, .25), 0 0 24px rgba(255, 255, 255, .6); }
+.slide-nav { position: absolute; top: 58%; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; z-index: 2; }
+.nav-btn { pointer-events: auto; width: 36px; height: 36px; display: grid; place-items: center; opacity: .75; transition: opacity .25s, transform .25s var(--ease); }
+.nav-btn svg { width: 20px; height: 20px; }
+.nav-btn:hover { opacity: 1; }
+.nav-btn:active { transform: scale(.9); }
+.nav-btn[disabled] { opacity: .15; pointer-events: none; }
+.nav-btn.prev svg { transform: rotate(180deg); }
+.progress { position: relative; display: flex; gap: 6px; }
+.seg { flex: 1; height: 3px; border-radius: 3px; background: rgba(167, 178, 214, .22); overflow: hidden; cursor: pointer; position: relative; }
+.seg::before { content: ""; position: absolute; inset: -10px 0; }
+.seg i { display: block; height: 100%; background: var(--ribbon); border-radius: inherit; transform: scaleX(var(--f, 0)); transform-origin: left; }
+.tabs { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--gutter-r)); padding-right: var(--gutter-r); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; height: 36px; padding: 0 18px; border-radius: 500px; background: var(--glass-2); box-shadow: inset 0 0 0 .5px var(--edge); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 15px; font-weight: 500; letter-spacing: -.3px; transition: background-color .35s var(--ease), color .35s var(--ease); white-space: nowrap; }
+.tab:hover { background: rgba(255, 255, 255, .2); }
+.tab[aria-selected="true"] { background: var(--white); color: var(--black); box-shadow: none; }
+
+/* Unfold: rounded app-style panels */
+.unfold { padding-top: 24px; }
+#pin-u { height: calc(130vh + 100vh - var(--head)); }
+#pin-u .pin-inner { gap: 18px; padding-block: 8px; }
+.fold-card { position: relative; border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.fold-card::before { content: ""; position: absolute; left: 50%; top: 34%; width: 320px; height: 320px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(115, 179, 251, .25), transparent); pointer-events: none; animation: breathe 5s ease-in-out infinite; }
+.fold-stage { position: relative; height: 240px; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.panel { position: absolute; left: 0; top: 0; border-radius: 14px; background: rgba(255, 255, 255, var(--bg, 0)); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, calc(var(--bg, 0) * 2)); will-change: transform, width, height; }
+.panel .fill { position: absolute; inset: 0; border-radius: inherit; background: var(--ribbon); }
+.panel.pb .fill { background: var(--ribbon-back); }
+.panel .tile { position: absolute; left: 4px; top: 50%; width: 42px; height: 42px; margin-top: -21px; border-radius: 12px; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 6px 16px rgba(0, 0, 0, .25); }
+.panel .tile img { width: 36px; height: auto; }
+.panel .row { position: absolute; left: 58px; right: 14px; top: 0; bottom: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; }
+.panel .row span { flex: 1; }
+.panel .row em { font-style: normal; font-family: var(--mono); font-weight: 500; }
+.range { position: relative; -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; margin: 0; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--sky) var(--p, 0%), rgba(255, 255, 255, .14) var(--p, 0%)); }
+.range::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); }
+.range::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--sky); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 4px rgba(115, 179, 251, .3); }
+.range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 4px rgba(115, 179, 251, .3); }
+.fold-foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: .5px solid var(--line); }
+.fold-total { display: flex; flex-direction: column; gap: 2px; }
+.fold-total b { font-family: var(--mono); font-size: 22px; font-weight: 500; }
+.fold-btn svg { transition: transform .5s var(--ease); }
+.fold-btn[aria-pressed="true"] svg { transform: rotate(180deg); }
+
+/* How it works: cards stack, icon on the right */
+.how { padding-top: 24px; }
+#pin-h { height: calc(3 * 75vh + 100vh - var(--head)); }
+#pin-h .pin-inner { gap: 22px; padding-block: 8px; }
+.deck { position: relative; height: 220px; list-style: none; margin: 0; padding: 0; }
+.step { position: absolute; left: 0; right: 0; top: 0; height: 206px; display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 10px; padding: 20px 14px 20px 20px; border-radius: 24px; overflow: hidden; transform-origin: 50% 0; will-change: transform;
+  background: linear-gradient(160deg, #262a56, #141432); box-shadow: inset 0 0 0 .5px var(--edge), inset 0 1px 0 rgba(255, 255, 255, .14), 0 24px 50px rgba(0, 0, 0, .28); }
+.step-copy, .step-icon { transition: none; }
+.step-copy { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.step-num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.step h3 { font-family: var(--display); font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.3px; }
+.step p { font-size: 14px; line-height: 20px; font-weight: 300; color: var(--muted); }
+.step-icon { width: 104px; height: 100px; object-fit: contain; filter: drop-shadow(0 16px 24px rgba(79, 150, 255, .35)); animation: bob 4s ease-in-out infinite; }
+.step:nth-child(2) .step-icon { animation-delay: -1s; } .step:nth-child(3) .step-icon { animation-delay: -2s; } .step:nth-child(4) .step-icon { animation-delay: -3s; }
+.rail { display: flex; align-items: center; gap: 8px; }
+.rail span { flex: 1; height: 3px; border-radius: 3px; background: rgba(167, 178, 214, .22); overflow: hidden; }
+.rail span i { display: block; height: 100%; background: var(--ribbon); transform: scaleX(var(--f, 0)); transform-origin: left; }
+.rail b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--muted); min-width: 40px; text-align: right; }
+
+/* Security */
+.security { padding-block: 48px 32px; display: flex; flex-direction: column; gap: 22px; }
+.disclosures { border-radius: 24px; padding: 4px 18px; display: flex; flex-direction: column; }
+.disclosure { padding-block: 18px; display: flex; flex-direction: column; border-bottom: .5px solid var(--line); }
+.disclosure:last-child { border-bottom: 0; }
+.disclosure-btn { width: 100%; min-height: 28px; display: flex; align-items: center; gap: 12px; text-align: left; }
+.d-title { flex: 1; min-width: 0; font-size: 16px; line-height: 23px; font-weight: 600; transition: color .3s; }
+.disclosure.open .d-title { color: var(--muted); }
+.disclosure-btn:hover .d-title { color: var(--sky); }
+.toggle { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--glass-2); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .25); transition: transform .45s var(--ease), background .3s; }
+.disclosure.open .toggle { background: var(--white); transform: rotate(180deg); }
+.toggle::before, .toggle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: var(--white); border-radius: 1px; transition: transform .45s var(--ease), background .3s; }
+.toggle::after { transform: rotate(90deg); }
+.disclosure.open .toggle::before, .disclosure.open .toggle::after { background: var(--black); }
+.disclosure.open .toggle::after { transform: rotate(0deg); }
+.disclosure-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.disclosure.open .disclosure-panel { grid-template-rows: 1fr; }
+.disclosure-panel > div { overflow: hidden; min-height: 0; }
+.disclosure-panel p { padding-top: 12px; font-size: 15px; line-height: 22px; font-weight: 300; color: var(--muted); opacity: 0; transform: translateY(-6px); transition: opacity .35s var(--ease), transform .45s var(--ease); }
+.disclosure.open .disclosure-panel p { opacity: 1; transform: none; transition-delay: .08s; }
+.contact-card { position: relative; border-radius: 26px; padding: 22px; display: flex; flex-direction: column; gap: 18px; overflow: hidden; isolation: isolate; }
+.contact-card::before { content: ""; position: absolute; width: 240px; height: 240px; right: -90px; top: -120px; border-radius: 50%; background: radial-gradient(closest-side, rgba(197, 155, 255, .45), transparent); z-index: -1; animation: drift 9s ease-in-out infinite alternate; }
+.contact-card p { font-size: 16px; line-height: 24px; font-weight: 300; color: var(--muted); }
+.contact-card p strong { display: block; font-family: var(--display); font-size: 21px; line-height: 26px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+.chat { width: 44px; height: 44px; border-radius: 14px; background: var(--white); display: grid; place-items: center; animation: bob 3.5s ease-in-out infinite; }
+.chat svg { width: 24px; height: 24px; color: var(--black); }
+
+/* Partners */
+.partners { padding-block: 8px 24px; display: flex; flex-direction: column; gap: 16px; }
+.marquee { border-radius: 22px; overflow: hidden; padding-block: 18px; }
+.marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.marquee-track { display: flex; align-items: center; gap: 44px; width: max-content; animation: marquee 22s linear infinite; }
+.marquee-track img { height: 30px; width: auto; flex: none; }
+
+/* Footer */
+.footer { padding-block: 32px 110px; display: flex; flex-direction: column; gap: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 700; font-size: 20px; }
+.app-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; }
+.app-icon .mlogo { width: 26px; height: 22px; }
+.f-small { font-size: 14px; line-height: 22px; font-weight: 300; color: var(--muted); }
+.f-col { display: flex; flex-direction: column; gap: 8px; }
+.f-card { border-radius: 24px; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+.f-links { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.f-links h4 { font-size: 16px; line-height: 22px; font-weight: 500; }
+.f-links a { transition: color .2s, transform .3s var(--ease); }
+.f-links a:hover { color: var(--white); transform: translateX(3px); }
+.f-contact { grid-column: 1 / -1; padding-top: 16px; border-top: .5px solid var(--line); }
+.copy { font-size: 12px; line-height: 20px; font-weight: 300; color: var(--muted); }
+
+/* Sticky CTA */
+.dock { position: fixed; left: 50%; bottom: 0; z-index: 24; width: min(390px, 100%); transform: translate(-50%, 120%); padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: linear-gradient(to top, rgba(8, 7, 25, .9) 45%, rgba(8, 7, 25, 0)); transition: transform .5s var(--ease); pointer-events: none; }
+.dock.show { transform: translate(-50%, 0); pointer-events: auto; }
+.dock .btn { width: 100%; }
+
+/* Scroll-linked blocks */
+[data-scrub] { opacity: calc(.2 + .8 * var(--p, 1)); transform: translateY(calc((1 - var(--p, 1)) * 18px)); }
+[data-scrub="tilt"] { transform: perspective(800px) rotateX(calc((1 - var(--p, 1)) * 24deg)) translateY(calc((1 - var(--p, 1)) * 40px)); transform-origin: 50% 100%; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes hover3d { 50% { transform: translate3d(0, -10px, 0) rotateZ(-1deg); } }
+@keyframes glare { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+@keyframes drift { to { transform: translate(-60px, 40px); } }
+@keyframes breathe { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: .7; } }
+@keyframes tap { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes ribbon-a { from { transform: skewX(-18deg) translateY(0); } to { transform: skewX(-18deg) translateY(-6%); } }
+@keyframes ribbon-b { from { transform: skewX(18deg) translateY(-6%); } to { transform: skewX(18deg) translateY(0); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes panel-in { from { transform: scaleY(0); opacity: 0; } }
+@keyframes label-pulse { 50% { transform: skewX(-16deg) scaleY(1.35); } }
+@keyframes rise-dot { from { transform: translateY(40px); opacity: 0; } 20%, 80% { opacity: .5; } to { transform: translateY(-120px); opacity: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes streak { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .header { animation: fade .6s var(--ease) both; }
+  .mlogo polygon { animation: panel-in .7s var(--ease) both; }
+  .mlogo polygon:nth-child(2) { animation-delay: .1s; } .mlogo polygon:nth-child(3) { animation-delay: .2s; } .mlogo polygon:nth-child(4) { animation-delay: .3s; }
+  .side .phone { animation: hover3d 5s ease-in-out infinite; }
+  
+  .hero h1 .line { animation: rise .8s var(--ease) both; }
+  .hero h1 .line:nth-child(1) { animation-delay: .5s; } .hero h1 .line:nth-child(2) { animation-delay: .6s; }
+  .lead { animation: rise .8s var(--ease) .7s both; }
+  .ctas .btn { animation: rise .8s var(--ease) .8s both; }
+  .ctas .btn-glass { animation-delay: .9s; }
+  .label::before { animation: label-pulse 2.6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ddf3ff"/><stop offset=".5" stop-color="#73b3fb"/><stop offset="1" stop-color="#c59bff"/></linearGradient>
+    <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b93f2"/><stop offset="1" stop-color="#4b3ca6"/></linearGradient>
+    <symbol id="arrow" viewBox="0 0 16 16"><path d="M2 8h11M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.2 8.6v6.8l5.4-3.4z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.75 6.5a2.75 2.75 0 0 1 2.75-2.75h9a2.75 2.75 0 0 1 2.75 2.75v6.5A2.75 2.75 0 0 1 16.5 15.75H10l-4.25 3.5v-3.5h-.25A.75.75 0 0 1 4.75 15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.75 9.75h6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<template id="m-tpl"><svg class="mlogo" viewBox="0 0 110 90" aria-hidden="true"><polygon points="0,90 24,90 44,0 20,0" fill="url(#gF)"/><polygon points="20,0 44,0 66,56 42,56" fill="url(#gB)"/><polygon points="42,56 66,56 88,0 64,0" fill="url(#gF)"/><polygon points="64,0 88,0 110,90 86,90" fill="url(#gB)"/></svg></template>
+
+<div class="page">
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="header" id="top">
+    <a class="logo" href="#top" aria-label="Monesa home"><span data-m></span>Monesa</a>
+    <button class="burger" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+  </header>
+  <nav class="menu" id="menu" aria-label="Site">
+    <a href="#features">Core Features</a>
+    <a href="#unfold">Try it</a>
+    <a href="#how">How it works</a>
+    <a href="#security">Security</a>
+    <a href="#contact">Contact Us</a>
+    <a class="btn btn-white btn-xl" href="#features"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Explore the app</a>
+  </nav>
+
+  <section class="hero wrap">
+    <div class="stage" id="stage" role="img" aria-label="Product film: the Monesa phone turns to camera, scrolls the home screen, switches between Swiper, Lodur and CampoBet, makes a deposit and opens live markets">
+      <video class="hero-video" id="hero-video" data-src="video_monesa-banner.mp4?v=3d3" poster="video_banner-poster.jpg?v=3d3" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>
+    </div>
+    <div class="hero-body">
+      <div class="hero-text">
+        <h1><span class="line">Your gaming portfolio</span><span class="line grad-text">in one dashboard</span></h1>
+        <p class="lead">Balances, games, promotions and live odds from every licensed account — in one secure wallet.</p>
+      </div>
+      <div class="ctas" id="hero-ctas">
+        <a class="btn btn-white btn-xl" href="#features"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Explore the app</a>
+        <a class="btn btn-glass btn-xl" href="#how"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>See how it works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="features wrap" id="features">
+    <div class="heading" data-scrub>
+      <span class="label">Core Features</span>
+      <h2 class="h2">Everything you play, in one app</h2>
+    </div>
+    <div class="pin" id="pin-f">
+      <div class="pin-inner">
+        <div class="slider" id="slider" aria-roledescription="carousel" aria-label="Core features">
+          <div class="viewport" id="viewport">
+            <div class="track" id="track">
+              <article class="slide is-active" aria-roledescription="slide" aria-label="1 of 5">
+                <div class="slide-text"><h3>Every brand, one wallet</h3><p>Swipe between Swiper, Lodur, Betinia and your other operators — each with its own live balance.</p></div>
+                <div class="slide-art"><div class="phone"><div class="screen" role="img" aria-label="Switching between Swiper, Lodur and Betinia accounts"><span class="tap"></span></div></div></div>
+              </article>
+              <article class="slide" aria-roledescription="slide" aria-label="2 of 5">
+                <div class="slide-text"><h3>Top up in seconds</h3><p>Pick an amount, pay with Apple Pay or Revolut — your balance updates instantly.</p></div>
+                <div class="slide-art"><div class="phone"><div class="screen" role="img" aria-label="Deposit flow: enter an amount, confirm, balance updates"><span class="tap"></span></div></div></div>
+              </article>
+              <article class="slide" aria-roledescription="slide" aria-label="3 of 5">
+                <div class="slide-text"><h3>Thousands of games</h3><p>Slots, live casino and jackpots from all your operators in one feed.</p></div>
+                <div class="slide-art"><div class="phone"><div class="screen" role="img" aria-label="Scrolling through casino games"><span class="tap"></span></div></div></div>
+              </article>
+              <article class="slide" aria-roledescription="slide" aria-label="4 of 5">
+                <div class="slide-text"><h3>Every bonus in one place</h3><p>Welcome bonuses from every operator — tap Get bonus to see how to claim it.</p></div>
+                <div class="slide-art"><div class="phone"><div class="screen" role="img" aria-label="Opening a welcome bonus"><span class="tap"></span></div></div></div>
+              </article>
+              <article class="slide" aria-roledescription="slide" aria-label="5 of 5">
+                <div class="slide-text"><h3>Live markets &amp; odds</h3><p>Follow top events and compare odds across your connected sportsbooks.</p></div>
+                <div class="slide-art"><div class="phone"><div class="screen" role="img" aria-label="A match with live odds"><span class="tap"></span></div></div></div>
+              </article>
+            </div>
+            <div class="slide-nav">
+              <button class="nav-btn prev" id="prev" aria-label="Previous feature"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+              <button class="nav-btn next" id="next" aria-label="Next feature"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+            </div>
+          </div>
+          <div class="progress" id="progress" aria-hidden="true"><span class="seg"><i></i></span><span class="seg"><i></i></span><span class="seg"><i></i></span><span class="seg"><i></i></span><span class="seg"><i></i></span></div>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Features">
+            <button class="tab" role="tab" aria-selected="true">Accounts</button>
+            <button class="tab" role="tab" aria-selected="false">Deposit</button>
+            <button class="tab" role="tab" aria-selected="false">Casino</button>
+            <button class="tab" role="tab" aria-selected="false">Promotions</button>
+            <button class="tab" role="tab" aria-selected="false">Sports</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unfold wrap" id="unfold">
+    <div class="pin" id="pin-u">
+      <div class="pin-inner">
+        <div class="heading">
+          <span class="label">Try it</span>
+          <h2 class="h2">Unfold your accounts</h2>
+          <p class="sub">Scroll on — the M opens into your linked accounts. Or drag it yourself.</p>
+        </div>
+        <div class="fold-card glass">
+          <div class="fold-stage" id="fold-stage" aria-hidden="true">
+            <div class="panel"><i class="fill"></i><span class="tile"><img src="assets_partner1.svg" alt=""></span><div class="row"><span>Swiper</span><em>€628.64</em></div></div>
+            <div class="panel pb"><i class="fill"></i><span class="tile"><img src="assets_partner2.svg" alt=""></span><div class="row"><span>Betinia</span><em>€411.85</em></div></div>
+            <div class="panel"><i class="fill"></i><span class="tile"><img src="assets_partner3.png" alt=""></span><div class="row"><span>Lodur</span><em>€438.19</em></div></div>
+            <div class="panel pb"><i class="fill"></i><span class="tile"><img src="assets_partner4.svg" alt=""></span><div class="row"><span>CampoBet</span><em>€89.13</em></div></div>
+          </div>
+          <label class="sr-only" for="fold-range">Unfold the ribbon</label>
+          <input class="range" id="fold-range" type="range" min="0" max="100" value="0">
+          <div class="fold-foot">
+            <div class="fold-total"><span class="eyebrow">Total · 4 accounts</span><b id="fold-total">€0.00</b></div>
+            <button class="btn btn-white btn-sm fold-btn" id="fold-btn" aria-pressed="false"><span>Unfold</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how wrap" id="how">
+    <div class="pin" id="pin-h">
+      <div class="pin-inner">
+        <div class="heading">
+          <span class="label">Process</span>
+          <h2 class="h2">How it works</h2>
+        </div>
+        <ol class="deck" id="deck">
+          <li class="step"><div class="step-copy"><span class="step-num">01</span><h3>Download &amp; sign up</h3><p>Create your secure profile in a couple of minutes.</p></div><img class="step-icon" src="assets_step1.png" alt=""></li>
+          <li class="step"><div class="step-copy"><span class="step-num">02</span><h3>Verify your identity</h3><p>A quick, standard check that keeps your account safe and compliant.</p></div><img class="step-icon" src="assets_step2.png" alt=""></li>
+          <li class="step"><div class="step-copy"><span class="step-num">03</span><h3>Connect your operators</h3><p>Securely link your casino and sportsbook accounts.</p></div><img class="step-icon" src="assets_step3.png" alt=""></li>
+          <li class="step"><div class="step-copy"><span class="step-num">04</span><h3>Play from one wallet</h3><p>See every balance, top up and track your activity in one place.</p></div><img class="step-icon" src="assets_step4.png" alt=""></li>
+        </ol>
+        <div class="rail" id="rail" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><b id="rail-n">01/04</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="security wrap" id="security">
+    <div class="heading" data-scrub>
+      <span class="label">Your information protected</span>
+      <h2 class="h2">Security, Privacy<br>&amp; Regulatory Compliance</h2>
+    </div>
+    <div class="disclosures glass" data-scrub="tilt">
+      <div class="disclosure"><button class="disclosure-btn" aria-expanded="false"><span class="d-title">Licensed operators only</span><span class="toggle" aria-hidden="true"></span></button><div class="disclosure-panel"><div><p>We only connect casinos and sportsbooks that hold a valid licence in your country.</p></div></div></div>
+      <div class="disclosure"><button class="disclosure-btn" aria-expanded="false"><span class="d-title">Data security &amp; privacy</span><span class="toggle" aria-hidden="true"></span></button><div class="disclosure-panel"><div><p>Accounts are linked with secure tokens — we never see or store your operator passwords.</p></div></div></div>
+      <div class="disclosure open"><button class="disclosure-btn" aria-expanded="true"><span class="d-title">Wallet, not a casino</span><span class="toggle" aria-hidden="true"></span></button><div class="disclosure-panel"><div><p>Monesa is an e-wallet for managing funds, not a gambling platform — no bets are placed and no games are hosted in the app.</p></div></div></div>
+      <div class="disclosure"><button class="disclosure-btn" aria-expanded="false"><span class="d-title">Responsible gaming</span><span class="toggle" aria-hidden="true"></span></button><div class="disclosure-panel"><div><p>Set deposit limits, take a break, and find independent support right from your profile.</p></div></div></div>
+    </div>
+    <div class="contact-card glass" data-scrub="tilt">
+      <span class="chat" aria-hidden="true"><svg><use href="#i-chat"/></svg></span>
+      <p><strong>Have a question?</strong>Our team is here 24/7 — by chat or email.</p>
+      <a class="btn btn-white" href="#contact">Contact us <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </section>
+
+  <section class="partners wrap" aria-label="Partners">
+    <span class="label" data-scrub>Licensed operators</span>
+    <div class="marquee glass" data-scrub>
+      <div class="marquee-mask"><div class="marquee-track">
+        <img src="assets_partner1.svg" alt="Swiper"><img src="assets_partner2.svg" alt="Betinia"><img src="assets_partner3.png" alt="Lodur"><img src="assets_partner4.svg" alt="CampoBet">
+        <img src="assets_partner1.svg" alt="" aria-hidden="true"><img src="assets_partner2.svg" alt="" aria-hidden="true"><img src="assets_partner3.png" alt="" aria-hidden="true"><img src="assets_partner4.svg" alt="" aria-hidden="true">
+      </div></div>
+    </div>
+  </section>
+
+  <footer class="footer wrap" id="footer">
+    <div class="brand" data-scrub><span class="app-icon glass" data-m></span>Monesa</div>
+    <div class="f-col" data-scrub><p class="f-small">Winsford, Cheshire, CW7</p><p class="f-small">Company Registration Number: 03077246</p></div>
+    <div class="f-card glass" data-scrub>
+      <div class="f-links"><h4>Site</h4><a class="f-small" href="#features">Core Features</a><a class="f-small" href="#how">How it works</a><a class="f-small" href="#security">Security</a></div>
+      <div class="f-links"><h4>Legal</h4><a class="f-small" href="#top">Privacy policy</a><a class="f-small" href="#top">Terms of service</a></div>
+      <div class="f-links f-contact" id="contact"><h4>Contact Us</h4><p class="f-small">noname@gmail.com</p><p class="f-small">+1-703-232-5432</p></div>
+    </div>
+    <p class="copy">© 2026 Monesa. All rights reserved. Play responsibly · 18+</p>
+  </footer>
+</div>
+
+<div class="dock" id="dock"><a class="btn btn-white btn-xl" href="#features"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Explore the app</a></div>
+
+<script>
+(() => {
+  /* Always open at the top of the page, also after a reload */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  const toTop = () => { if (!location.hash) window.scrollTo(0, 0); };
+  toTop(); addEventListener('load', toTop); addEventListener('pageshow', toTop); setTimeout(toTop, 60);
+  document.querySelectorAll('a[href="#top"]').forEach(l => l.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); history.replaceState(null, '', location.pathname + location.search); }));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasIO = 'IntersectionObserver' in window;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const smooth = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const euro = v => '€' + v.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const HEAD = () => 76;
+  const tpl = document.getElementById('m-tpl');
+  document.querySelectorAll('[data-m]').forEach(el => el.appendChild(tpl.content.cloneNode(true)));
+
+  /* Menu on blurred glass */
+  const menuBtn = document.getElementById('menu-btn');
+  const menu = document.getElementById('menu');
+  const setMenu = open => { menu.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); document.body.classList.toggle('lock', open); };
+  menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  menu.addEventListener('click', e => { if (e.target.closest('a') || e.target === menu) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  /* ---------- Hero video ---------- */
+  const stage = document.getElementById('stage');
+  const vid = document.getElementById('hero-video');
+  function fitPhone() {}
+  /* Load the whole file and play it from memory: iPhone Safari needs byte-range
+     requests for normal video URLs, a blob URL plays without them. */
+  vid.muted = true; vid.defaultMuted = true; vid.setAttribute('muted', '');
+  const tryPlay = () => { if (reduce) return; const p = vid.play(); if (p && p.catch) p.catch(() => {}); };
+  const startVideo = () => fetch(vid.dataset.src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { vid.src = URL.createObjectURL(new Blob([b], { type: 'video_mp4' })); vid.load(); tryPlay(); })
+    .catch(() => { vid.src = vid.dataset.src; tryPlay(); });
+  vid.addEventListener('canplay', tryPlay);
+  ['touchstart', 'click', 'scroll'].forEach(ev => addEventListener(ev, () => { if (vid.paused && vid.src) tryPlay(); }, { passive: true, once: true }));
+  if (hasIO) new IntersectionObserver(([e]) => { if (reduce || !vid.src) return; e.isIntersecting ? tryPlay() : vid.pause(); }, { threshold: 0.05 }).observe(stage);
+
+  /* ---------- Sticky CTA ---------- */
+  const dock = document.getElementById('dock');
+  let ctasVisible = true, footerVisible = false, inPin = false;
+  const syncDock = () => dock.classList.toggle('show', !ctasVisible && !footerVisible && !inPin);
+  if (hasIO) {
+    new IntersectionObserver(([e]) => { ctasVisible = e.isIntersecting || e.boundingClientRect.top > 0; syncDock(); }).observe(document.getElementById('hero-ctas'));
+    new IntersectionObserver(([e]) => { footerVisible = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -20% 0px' }).observe(document.getElementById('footer'));
+  }
+  function pinProgress(el) {
+    const r = el.getBoundingClientRect();
+    const span = el.offsetHeight - (innerHeight - HEAD());
+    return { p: clamp((HEAD() - r.top) / span, 0, 1), span, top: r.top + scrollY - HEAD(), pinned: r.top <= HEAD() + 1 && r.bottom >= innerHeight - 1 };
+  }
+
+  /* ---------- Core features: five scenes scrubbed by scroll ---------- */
+  const SEQ = [
+    'brands',
+    'deposit',
+    [{ src: 'games_all', from: 0, to: -30, fixedTop: .18, bar: 125 }],
+    [{ src: 'promos', from: 0, to: -10, tap: [77, 36] }, { src: 'promo', at: .45, mode: 'fade', from: 0, to: -38 }],
+    [{ src: 'matchfull', from: 0, to: -7 }]
+  ];
+  const BR_IMG = ['ws_swiper', 'ws_lodur', 'ws_betinia'], BR_AT = [.3, .62];
+  const TW = .16;
+  const pinF = document.getElementById('pin-f');
+  const slider = document.getElementById('slider');
+  const trackEl = document.getElementById('track');
+  const slides = [...trackEl.children];
+  const tabsEl = document.getElementById('tabs');
+  const tabs = [...tabsEl.children];
+  const segs = [...document.querySelectorAll('#progress .seg')];
+  const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+  const N = slides.length;
+  const TB_ICONS = [
+    '<path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" fill="currentColor"/>',
+    '<rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor"/><g fill="#1b1b20"><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="9" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="9" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/></g>',
+    '<path d="M4 9.5h16v3H4zM5.5 12.5h13V20h-13z" fill="currentColor"/><path d="M12 9.5V20" stroke="#1b1b20" stroke-width="1.6"/><path d="M12 9.3c-1-2.6-4.6-3.6-4.6-1.3 0 1.3 2.3 1.3 4.6 1.3zm0 0c1-2.6 4.6-3.6 4.6-1.3 0 1.3-2.3 1.3-4.6 1.3z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    '<path d="M5 7.5h14M5 12h14M5 16.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'];
+  function makeTabbar(active) {
+    const d = document.createElement('div'); d.className = 'tabbar';
+    const tb = (i, label) => '<span class="tb' + (i === active ? ' on' : '') + '"><svg viewBox="0 0 24 24">' + TB_ICONS[i] + '</svg>' + label + '</span>';
+    d.innerHTML = '<span class="tb-main">' + tb(0, 'Home') + tb(1, 'Games') + tb(2, 'Promotions') + '</span><span class="tb-menu">' + tb(3, 'Menu') + '</span>';
+    return d;
+  }
+  document.querySelectorAll('.slide-art .phone').forEach(p => { const f = new Image(); f.src = 'assets_phone-frame.png'; f.alt = ''; f.className = 'pframe'; f.decoding = 'async'; p.appendChild(f); });
+  const arts = slides.map((sl, k) => {
+    const scr = sl.querySelector('.screen'), tapEl = scr.querySelector('.tap');
+    if (SEQ[k] === 'deposit') {
+      const mk = (src, cls) => { const im = document.createElement('img'); im.src = 'app_' + src; im.alt = ''; im.className = cls; scr.insertBefore(im, tapEl); return im; };
+      const base = mk('dep_start.jpg', 'dp-base'), end = mk('dep_end.jpg', 'dp-base');
+      const ov = document.createElement('div'); ov.className = 'dp-ov'; scr.insertBefore(ov, tapEl);
+      const s1wrap = document.createElement('div'); s1wrap.className = 'dp-sheet dp-wrap'; scr.insertBefore(s1wrap, tapEl);
+      const s1img = document.createElement('img'); s1img.src = 'app_sheet_deposit.png'; s1img.alt = ''; s1img.style.width = '100%'; s1img.style.display = 'block'; s1wrap.appendChild(s1img);
+      const amt = document.createElement('div'); amt.className = 'dp-amt'; s1wrap.appendChild(amt);
+      s1img.addEventListener('load', () => { try { const c = document.createElement('canvas'); c.width = s1img.naturalWidth; c.height = s1img.naturalHeight; const x = c.getContext('2d'); x.drawImage(s1img, 0, 0); const d = x.getImageData(Math.round(c.width * .12), Math.round(c.height * .3), 1, 1).data; amt.style.background = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; } catch (e) { amt.style.background = '#1c1c1c'; } });
+      const s2 = mk('sheet_confirm.png', 'dp-sheet'), toast = mk('toast.png', 'dp-toast');
+      return { art: sl.querySelector('.slide-art'), tap: tapEl, dep: { base, end, ov, s1: s1wrap, s2, toast, amt, typed: '' } };
+    }
+    if (SEQ[k] === 'brands') {
+      const body = document.createElement('img'); body.src = 'app_home.jpg'; body.alt = ''; body.className = 'br-body';
+      const trk = document.createElement('div'); trk.className = 'br-stack';
+      BR_IMG.forEach(n => { const im = document.createElement('img'); im.src = 'app_' + n + '.jpg'; im.alt = ''; trk.appendChild(im); });
+      scr.insertBefore(body, tapEl); scr.insertBefore(trk, tapEl);
+      scr.insertBefore(makeTabbar(0), tapEl);
+      return { art: sl.querySelector('.slide-art'), tap: tapEl, brands: { body, trk, scr } };
+    }
+    const lays = SEQ[k].map((st, j) => {
+      const d = document.createElement('div'); d.className = 'lay'; d.style.zIndex = j + 1;
+      const im = document.createElement('img'); im.src = 'app_' + st.src + '.jpg'; im.alt = ''; im.decoding = 'async';
+      d.appendChild(im);
+      if (st.fixedTop) { const cap = document.createElement('div'); cap.className = 'fixtop'; const im2 = document.createElement('img'); im2.src = im.src; im2.alt = ''; cap.appendChild(im2); d.appendChild(cap); im.addEventListener('load', () => { cap.style.height = (im.getBoundingClientRect().height || im.naturalHeight * (scr.clientWidth / im.naturalWidth)) * st.fixedTop + 'px'; }); }
+      if (st.bar) { im.addEventListener('load', () => { im.style.clipPath = 'inset(0 0 ' + (st.bar / im.naturalHeight * 100).toFixed(2) + '% 0)'; }); d.appendChild(makeTabbar(st.tab === undefined ? 1 : st.tab)); }
+      scr.insertBefore(d, tapEl); return { el: d, img: im, st };
+    });
+    return { art: sl.querySelector('.slide-art'), tap: tapEl, lays };
+  });
+  let current = -1;
+  function setSlide(i) {
+    if (i === current) return;
+    current = i;
+    trackEl.style.transform = 'translateX(' + (-i * 100) + '%)';
+    slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+    prevBtn.disabled = i === 0; nextBtn.disabled = i === N - 1;
+    tabsEl.scrollTo({ left: i === 0 ? 0 : tabs[i - 1].offsetLeft - tabsEl.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  /* time-based transitions: scroll only triggers them, they always play to the end like in the app */
+  let animating = false;
+  const easeApp = t => t < 1 ? 1 - Math.pow(1 - t, 4) : 1;
+  function gate(o, k, on, dur) {
+    const now = performance.now(), tg = on ? 1 : 0; let g = o['_' + k];
+    if (!g) g = o['_' + k] = { from: tg, to: tg, t0: 0, d: dur || 560 };
+    const cur = () => g.from + (g.to - g.from) * easeApp(clamp((now - g.t0) / g.d, 0, 1));
+    if (g.to !== tg) { g.from = cur(); g.to = tg; g.t0 = now; g.d = dur || 560; }
+    const u = clamp((now - g.t0) / g.d, 0, 1); if (u < 1) animating = true;
+    return g.from + (g.to - g.from) * easeApp(u);
+  }
+  function renderBrands(a, lp) {
+    a.art.style.setProperty('--lp', lp.toFixed(3));
+    const B = a.brands, k = B.scr.clientWidth / 480, ims = [...B.trk.children];
+    B.body.style.transform = 'translateY(' + ((466 - 500) * k).toFixed(1) + 'px)';
+    const g = BR_AT.map((at, q) => gate(B, 'g' + q, lp >= at, 750));
+    ims.forEach((im, j) => {
+      const inn = j === 0 ? 1 : g[j - 1], out = j < g.length ? g[j] : 0;
+      im.style.opacity = inn.toFixed(3);
+      im.style.transform = 'translateX(' + ((1 - inn) * 6).toFixed(2) + '%)';
+    });
+    let tapO = 0, tx = 50;
+    BR_AT.forEach((at, q) => { const u = gate(B, 'tp' + q, lp >= at - .04, 650); if (u > 0 && u < 1) { tapO = Math.sin(u * Math.PI); tx = lerp(80, 20, u); } });
+    a.tap.style.left = tx + '%'; a.tap.style.top = '22%';
+    a.art.style.setProperty('--tap', tapO.toFixed(3)); a.art.style.setProperty('--tapS', '1');
+  }
+  function renderDeposit(a, lp) {
+    a.art.style.setProperty('--lp', lp.toFixed(3));
+    const D = a.dep, seg = (x, y) => smooth(clamp((lp - x) / (y - x), 0, 1));
+    const open = lp >= .2 && lp < .6;
+    const ovIn = gate(D, 'ov', open, 520), s1 = gate(D, 's1', open, 600), s2 = 0;
+    const done = gate(D, 'done', lp >= .6, 700), toast = gate(D, 'toast', lp >= .66, 650);
+    const typed = lp < .34 ? '0' : lp < .4 ? '2' : lp < .46 ? '25' : '';
+    if (typed !== D.typed) { D.typed = typed; D.amt.innerHTML = typed ? '<i>€</i><span style="color:' + (typed === '0' ? '#6d6d73' : '#fff') + '">' + typed + '</span><b></b>' : ''; }
+    D.amt.style.opacity = typed ? '1' : '0';
+    D.ov.style.opacity = ovIn.toFixed(3);
+    D.s1.style.transform = 'translateY(' + ((1 - s1) * 105).toFixed(2) + '%)';
+    D.s2.style.transform = 'translateY(' + ((1 - s2) * 105).toFixed(2) + '%)';
+    D.end.style.opacity = done.toFixed(3);
+    D.toast.style.transform = 'translateY(' + ((toast - 1) * 220).toFixed(1) + '%)'; D.toast.style.opacity = toast.toFixed(3);
+    let tapO = 0, tx = 50, ty = 50;
+    [[.15, 29, 38], [.55, 50, 92]].forEach(([x, px, py], q) => { const u = gate(D, 'tp' + q, lp >= x, 600); if (u > 0 && u < 1) { tapO = Math.sin(u * Math.PI); tx = px; ty = py; } });
+    a.tap.style.left = tx + '%'; a.tap.style.top = ty + '%';
+    a.art.style.setProperty('--tap', tapO.toFixed(3)); a.art.style.setProperty('--tapS', (.7 + .4 * tapO).toFixed(3));
+  }
+  function renderScene(a, lp) {
+    if (a.dep) return renderDeposit(a, lp);
+    if (a.brands) return renderBrands(a, lp);
+    a.art.style.setProperty('--lp', lp.toFixed(3));
+    const L = a.lays;
+    const inOf = j => j === 0 ? 1 : gate(L[j], 'in', lp >= L[j].st.at, 620);
+    let tapO = 0, tapS = 1;
+    L.forEach((l, j) => {
+      const inn = inOf(j), out = j + 1 < L.length ? inOf(j + 1) : 0, st = l.st, m = st.mode;
+      let op = 1, tf = '', filt = '';
+      if (m === 'fade' || m === 'zoom') op = inn;
+      else if (m === 'sheet') tf = 'translateY(' + ((1 - inn) * 100).toFixed(2) + '%)';
+      else if (m === 'push') tf = 'translateX(' + ((1 - inn) * 100).toFixed(2) + '%)';
+      const nm = j + 1 < L.length ? L[j + 1].st.mode : '';
+      if (nm === 'push' && out > 0) { tf += ' translateX(' + (-out * 30).toFixed(2) + '%)'; filt = 'brightness(' + (1 - out * .5).toFixed(2) + ')'; }
+      if (j > 0 && inn <= 0) op = 0;
+      l.el.style.opacity = op.toFixed(3); l.el.style.transform = tf || 'none'; l.el.style.filter = filt;
+      const s0 = j === 0 ? 0 : st.at, s1 = j + 1 < L.length ? L[j + 1].st.at - TW : 1;
+      const q = ease(clamp((lp - s0) / Math.max(.01, s1 - s0), 0, 1));
+      const y = st.from === undefined ? 0 : st.from + (st.to - st.from) * q;
+      const z = m === 'zoom' ? 1 + .45 * smooth(clamp((lp - st.at) / .2, 0, 1)) : 1;
+      l.img.style.transform = 'translateY(' + y.toFixed(2) + '%) scale(' + z.toFixed(3) + ')';
+      if (st.tap && j + 1 < L.length) {
+        const u = gate(l, 'tp', lp >= L[j + 1].st.at - .05, 650);
+        if (u > 0 && u < 1) {
+          tapO = Math.sin(u * Math.PI); tapS = .7 + .5 * u;
+          a.tap.style.left = st.tap[0] + '%'; a.tap.style.top = st.tap[1] + '%';
+        }
+      }
+    });
+    a.art.style.setProperty('--tap', tapO.toFixed(3));
+    a.art.style.setProperty('--tapS', tapS.toFixed(3));
+  }
+  const SLIDE_MS = 5200;
+  function onFeatures(p) {
+    /* scroll only picks the slide; each slide's animation plays by itself, start to end */
+    const want = Math.min(N - 1, Math.floor(p * N)), now = performance.now();
+    const rr = pinF.getBoundingClientRect(), inView = rr.top < innerHeight * .55 && rr.bottom > innerHeight * .3;
+    const idx = want;
+    setSlide(idx);
+    arts.forEach((a, k) => {
+      if (k === idx) { if (a.t0 == null && inView) a.t0 = now; a.lp = a.t0 == null ? 0 : clamp((now - a.t0) / SLIDE_MS, 0, 1); if (a.t0 == null || a.lp < 1) animating = inView || animating; renderScene(a, a.lp); }
+      else { if (a.t0 != null) { a.t0 = null; a.lp = 0; } if (Math.abs(k - idx) <= 1) renderScene(a, 0); }
+    });
+    segs.forEach((s, k) => s.firstElementChild.style.setProperty('--f', (k < idx ? 1 : k > idx ? 0 : arts[idx].lp).toFixed(3)));
+  }
+  function goTo(i) { i = clamp(i, 0, N - 1); const { span, top } = pinProgress(pinF); window.scrollTo({ top: top + (i + 0.5) / N * span, behavior: reduce ? 'auto' : 'smooth' }); }
+  tabs.forEach((t, i) => t.addEventListener('click', () => goTo(i)));
+  /* ---------- Slide-per-gesture: one gesture = next/prev slide; a finished animation swipes on by itself ---------- */
+  const SPOS = k => (k + .5) / N;
+  let stepBusy = false, lastInput = 0, tweenId = 0;
+  function tweenTo(y, ms) {
+    stepBusy = true; const y0 = scrollY, t0 = performance.now(), id = ++tweenId;
+    const f = now => { if (id !== tweenId) return; const u = clamp((now - t0) / ms, 0, 1), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; window.scrollTo(0, y0 + (y - y0) * k); if (u < 1) requestAnimationFrame(f); else setTimeout(() => { if (id === tweenId) stepBusy = false; }, 120); };
+    requestAnimationFrame(f);
+  }
+  function goSlide(dir) {
+    const r = pinProgress(pinF); if (!r.pinned) return false;
+    const i = clamp(Math.round(r.p * N - .5), 0, N - 1); let j = i + dir;
+    if (j < 0 || j >= N) return false;
+    tweenTo(r.top + SPOS(j) * r.span, 750); return true;
+  }
+  const COARSE = matchMedia('(pointer: coarse)').matches;
+  if (!reduce) {
+    /* native smooth scroll everywhere; when a slide's animation has finished and the user is idle, glide to the next one */
+    ['touchstart', 'touchmove', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true }));
+    setInterval(() => {
+      if (stepBusy || menu.classList.contains('open') || performance.now() - lastInput < 900) return;
+      const r = pinProgress(pinF); if (!r.pinned || current < 0 || current >= N - 1) return;
+      const a = arts[current]; if (a.t0 == null || performance.now() - a.t0 < SLIDE_MS + 500) return;
+      stepBusy = true; window.scrollTo({ top: r.top + SPOS(current + 1) * r.span, behavior: 'smooth' }); setTimeout(() => { stepBusy = false; }, 1100);
+    }, 200);
+  }
+  if (false) {
+    let wheelLock = false, lastWheel = 0, wasPinned = false, lastY = scrollY, touching = false;
+    /* entering the block by a fling: catch it on the first (or last) slide */
+    addEventListener('scroll', () => {
+      const r = pinProgress(pinF), dir = scrollY - lastY; lastY = scrollY;
+      if (r.pinned && !wasPinned && !stepBusy && !touching) { const k = dir >= 0 ? 0 : N - 1; if (Math.abs(r.p - SPOS(k)) > .02) tweenTo(r.top + SPOS(k) * r.span, 650); }
+      wasPinned = r.pinned;
+    }, { passive: true });
+    addEventListener('wheel', e => {
+      const now = performance.now(), gap = now - lastWheel; lastWheel = now; lastInput = now;
+      if (wheelLock && !stepBusy && gap > 260) wheelLock = false;
+      const r = pinProgress(pinF); if (!r.pinned) return;
+      if (stepBusy || wheelLock) { e.preventDefault(); return; }
+      if (Math.abs(e.deltaY) < 3) { e.preventDefault(); return; }
+      if (goSlide(Math.sign(e.deltaY))) { wheelLock = true; e.preventDefault(); }
+    }, { passive: false });
+    let ty = null, touchLock = false;
+    addEventListener('touchstart', e => { ty = e.touches[0].clientY; touching = true; lastInput = performance.now(); }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (ty === null) return; lastInput = performance.now();
+      const r = pinProgress(pinF); if (!r.pinned) return;
+      const dy = ty - e.touches[0].clientY;
+      if (stepBusy || touchLock) { e.preventDefault(); return; }
+      if (Math.abs(dy) > 18) { if (goSlide(Math.sign(dy))) { touchLock = true; e.preventDefault(); } }
+      else e.preventDefault();
+    }, { passive: false });
+    addEventListener('touchend', () => { ty = null; touchLock = false; touching = false; }, { passive: true });
+    addEventListener('keydown', e => { const k = e.key; if (!['ArrowDown', 'PageDown', ' ', 'ArrowUp', 'PageUp'].includes(k)) return; lastInput = performance.now(); const r = pinProgress(pinF); if (!r.pinned) return; if (stepBusy) { e.preventDefault(); return; } if (goSlide(['ArrowUp', 'PageUp'].includes(k) ? -1 : 1)) e.preventDefault(); });
+    /* finished animation -> swipe to the next slide by itself */
+    setInterval(() => {
+      if (stepBusy || menu.classList.contains('open') || performance.now() - lastInput < 500) return;
+      const r = pinProgress(pinF); if (!r.pinned || current < 0 || current >= N - 1) return;
+      const a = arts[current]; if (a.t0 == null || performance.now() - a.t0 < SLIDE_MS + 500) return;
+      tweenTo(r.top + SPOS(current + 1) * r.span, 900);
+    }, 150);
+  }
+  segs.forEach((s, i) => s.addEventListener('click', () => goTo(i)));
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+  const vp = document.getElementById('viewport');
+  let sx = null, sy = 0;
+  vp.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; });
+  vp.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) goTo(current + (dx < 0 ? 1 : -1)); });
+  setSlide(0);
+  { const imgs = [...document.querySelectorAll('#slider img')]; let left = imgs.length, done = false;
+    const go = () => { if (!done) { done = true; startVideo(); } };
+    imgs.forEach(i => { if (i.complete) { if (--left <= 0) go(); } else i.addEventListener('load', () => { if (--left <= 0) go(); }, { once: true }); i.addEventListener('error', () => { if (--left <= 0) go(); }, { once: true }); });
+    if (!imgs.length) go(); setTimeout(go, 2500); }
+
+  /* ---------- Unfold: M bars -> brand logo tiles -> account rows ---------- */
+  const pinU = document.getElementById('pin-u');
+  const fstage = document.getElementById('fold-stage');
+  const panels = [...fstage.querySelectorAll('.panel')].map(p => ({ el: p, fill: p.querySelector('.fill'), tile: p.querySelector('.tile'), row: p.querySelector('.row') }));
+  const range = document.getElementById('fold-range');
+  const totalEl = document.getElementById('fold-total');
+  const foldBtn = document.getElementById('fold-btn');
+  const amounts = [628.64, 411.85, 438.19, 89.13];
+  let T = 0, anim = 0, manual = false;
+  function geom() {
+    const w = fstage.clientWidth, h = fstage.clientHeight, cx = w / 2, cy = h / 2 - 4;
+    const k = 1.6, L = (lx, ly, h, sk) => ({ x: cx + (lx - 55) * k, y: cy + (ly - 45) * k, w: 24 * k, h: h * k, r: sk });
+    const M = [L(22, 45, 90, -12.53), L(43, 28, 56, 21.45), L(65, 28, 56, -21.45), L(88, 45, 90, 12.53)];
+    const tiles = [0, 1, 2, 3].map(i => ({ x: cx - 96 + i * 64, y: cy, w: 50, h: 50, r: 0 }));
+    const rows = [0, 1, 2, 3].map(i => ({ x: cx, y: 28 + i * 60, w: w, h: 52, r: 0 }));
+    return { M, tiles, rows };
+  }
+  let G = geom();
+  const seg = (t, a, b) => smooth(clamp((t - a) / (b - a), 0, 1));
+  function draw(t) {
+    T = t;
+    panels.forEach((p, i) => {
+      const d = i * .04;
+      const k1 = seg(t, .05 + d, .42 + d), k2 = seg(t, .5 + d, .86 + d);
+      const A = G.M[i], B = G.tiles[i], C = G.rows[i];
+      const x = lerp(lerp(A.x, B.x, k1), C.x, k2), y = lerp(lerp(A.y, B.y, k1), C.y, k2);
+      const w = lerp(lerp(A.w, B.w, k1), C.w, k2), h = lerp(lerp(A.h, B.h, k1), C.h, k2), r = lerp(A.r, 0, k1);
+      p.el.style.width = w.toFixed(1) + 'px'; p.el.style.height = h.toFixed(1) + 'px';
+      p.el.style.transform = 'translate(' + (x - w / 2).toFixed(1) + 'px,' + (y - h / 2).toFixed(1) + 'px) skewX(' + r.toFixed(2) + 'deg)';
+      p.el.style.borderRadius = lerp(2, 16, k1).toFixed(1) + 'px';
+      p.el.style.setProperty('--bg', (.08 * k2).toFixed(3));
+      p.fill.style.opacity = (1 - seg(t, .28 + d, .44 + d)).toFixed(3);
+      const tileIn = seg(t, .3 + d, .46 + d);
+      p.tile.style.opacity = tileIn.toFixed(3);
+      p.tile.style.transform = 'scale(' + (.6 + .4 * tileIn).toFixed(3) + ')';
+      p.tile.style.left = lerp((w - 42) / 2, 5, k2).toFixed(1) + 'px';
+      p.row.style.opacity = seg(t, .72 + d, .92).toFixed(3);
+    });
+    let sum = 0; amounts.forEach((a, i) => { sum += a * seg(t, .5 + i * .04, .9); });
+    totalEl.textContent = euro(t >= 0.999 ? 1567.81 : sum);
+    range.value = Math.round(t * 100);
+    range.style.setProperty('--p', (t * 100) + '%');
+    const open = t > 0.5;
+    foldBtn.setAttribute('aria-pressed', String(open));
+    foldBtn.firstElementChild.textContent = open ? 'Fold' : 'Unfold';
+  }
+  function animateTo(target, ms = 1400) {
+    cancelAnimationFrame(anim);
+    const from = T, ts = performance.now();
+    const step = now => { const p = clamp((now - ts) / ms, 0, 1); draw(from + (target - from) * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2)); if (p < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+  draw(0);
+  range.addEventListener('input', () => { manual = true; cancelAnimationFrame(anim); draw(range.value / 100); });
+  foldBtn.addEventListener('click', () => { manual = true; animateTo(T > 0.5 ? 0 : 1); });
+  let px = null, pt0 = 0;
+  fstage.addEventListener('pointerdown', e => { px = e.clientX; pt0 = T; manual = true; cancelAnimationFrame(anim); fstage.setPointerCapture(e.pointerId); });
+  fstage.addEventListener('pointermove', e => { if (px !== null) draw(clamp(pt0 + (e.clientX - px) / (fstage.clientWidth * 0.7), 0, 1)); });
+  const up = () => { if (px === null) return; px = null; animateTo(T > 0.5 ? 1 : 0, 600); };
+  fstage.addEventListener('pointerup', up); fstage.addEventListener('pointercancel', up);
+  function onUnfold(p) { if (!manual) { cancelAnimationFrame(anim); draw(clamp((p - .06) / .84, 0, 1)); } }
+
+  /* ---------- How it works ---------- */
+  const pinH = document.getElementById('pin-h');
+  const cards = [...document.getElementById('deck').children];
+  const railBars = [...document.querySelectorAll('#rail span i')];
+  const railN = document.getElementById('rail-n');
+  function onHowP(p) {
+    const f = p * (cards.length - 1);
+    cards.forEach((c, i) => {
+      const enter = i === 0 ? 1 : ease(clamp(f - (i - 1), 0, 1));
+      const back = clamp(f - i, 0, 3);
+      c.style.transform = 'translateY(' + ((1 - enter) * 115 - back * 5).toFixed(2) + '%) scale(' + (1 - back * .06).toFixed(3) + ') rotateX(' + ((1 - enter) * -18).toFixed(1) + 'deg)';
+      c.style.opacity = (Math.min(1, enter * 3) * (1 - back * .25)).toFixed(3);
+      c.style.filter = back > 0 ? 'brightness(' + (1 - back * .25).toFixed(2) + ')' : '';
+      c.style.zIndex = i + 1;
+      const hide = (1 - clamp(back * 3, 0, 1)).toFixed(3); [...c.children].forEach(ch => ch.style.opacity = hide);
+    });
+    railBars.forEach((b, i) => b.style.setProperty('--f', clamp(f - i + 1, 0, 1).toFixed(3)));
+    railN.textContent = '0' + (Math.min(cards.length - 1, Math.round(f)) + 1) + '/04';
+  }
+
+  /* ---------- Scroll-linked blocks + hero scroll-out ---------- */
+  const scrubs = [...document.querySelectorAll('[data-scrub]')];
+  let scrubMoving = false;
+  function onScrubs() { scrubMoving = false; if (reduce) return; const h = innerHeight; scrubs.forEach(el => { const r = el.getBoundingClientRect(); const tg = ease(clamp((h - r.top) / (h * 0.3), 0, 1)); if (el._p === undefined) el._p = tg; const d = tg - el._p; el._p += Math.abs(d) < .001 ? d : d * .16; if (Math.abs(d) >= .001) scrubMoving = true; el.style.setProperty('--p', el._p.toFixed(4)); }); }
+  const amb = [...document.querySelectorAll('.ambient i')]; let ambP = null;
+  function onAmbient() { if (reduce || !amb.length) return false; const max = Math.max(1, document.documentElement.scrollHeight - innerHeight), tg = scrollY / max; if (ambP === null) ambP = tg; const d = tg - ambP; ambP += Math.abs(d) < .0003 ? d : d * .06; const a = ambP * Math.PI * 2;
+    amb[0].style.transform = 'translate(' + (Math.sin(a * 1.3) * 140 - 60).toFixed(1) + 'px,' + (Math.cos(a) * 260 - 120).toFixed(1) + 'px) scale(' + (1 + .25 * Math.sin(a * 2)).toFixed(3) + ')';
+    amb[1].style.transform = 'translate(' + (Math.cos(a * 1.1) * 150 + 70).toFixed(1) + 'px,' + (Math.sin(a * 1.4) * 280 + 120).toFixed(1) + 'px) scale(' + (1 + .2 * Math.cos(a * 1.7)).toFixed(3) + ')';
+    amb[2].style.transform = 'translate(' + (Math.sin(a * .8 + 2) * 120).toFixed(1) + 'px,' + (Math.cos(a * 1.2 + 1) * 320).toFixed(1) + 'px)';
+    return Math.abs(d) >= .0003; }
+  function onHero() { const hp = reduce ? 0 : clamp(scrollY / (stage.offsetHeight * 0.9), 0, 1); vid.style.transform = 'translateY(' + (hp * 60).toFixed(1) + 'px) scale(' + (1 - hp * .08).toFixed(3) + ')'; vid.style.opacity = (1 - hp * .7).toFixed(3); }
+
+  document.querySelectorAll('.disclosure-btn').forEach(btn => btn.addEventListener('click', () => {
+    const item = btn.parentElement; const open = !item.classList.contains('open');
+    if (open) item.parentElement.querySelectorAll('.open').forEach(o => { if (o !== item) { o.classList.remove('open'); const b = o.querySelector('.disclosure-btn'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+    item.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
+  }));
+
+  /* Smoothed scroll progress for the pinned sections, so scrubbing never jumps */
+  const PINS = [{ el: pinF, fn: onFeatures }, { el: pinU, fn: onUnfold }, { el: pinH, fn: p => onHowP(p) }].map(o => ({ ...o, cur: null }));
+  let loop = 0;
+  function step() {
+    let moving = false; inPin = false; animating = false;
+    PINS.forEach(o => {
+      const r = pinProgress(o.el); if (r.pinned) inPin = true;
+      if (o.cur === null || reduce) o.cur = r.p;
+      else { const d = r.p - o.cur; o.cur = r.p; if (Math.abs(d) >= .0006) moving = true; }
+      o.fn(o.cur);
+    });
+    syncDock(); onHero(); onScrubs(); const ambMoving = onAmbient();
+    loop = (moving || animating || scrubMoving || ambMoving) ? requestAnimationFrame(step) : 0;
+  }
+  const kick = () => { if (!loop) loop = requestAnimationFrame(step); };
+  addEventListener('scroll', () => { manual = false; kick(); }, { passive: true });
+  addEventListener('resize', () => { G = geom(); draw(T); fitPhone(); kick(); });
+  step();
+})();
+</script>
+
+</body></html>
